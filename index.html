@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mezi Svejma – Restaurant & Bar, Cheb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0b09;
+  --gold: #c9a84c;
+  --gold-light: #e8d08a;
+  --cream: #f5f0e8;
+  --warm: #1a1610;
+  --muted: rgba(245,240,232,0.45);
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; overflow-x: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-weight: 300;
+  overflow-x: hidden;
+}
+
+/* ===== LOADER ===== */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  gap: 2rem;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.loader-logo {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 300;
+  letter-spacing: 0.15em;
+  color: var(--cream);
+  overflow: hidden;
+  display: flex;
+  gap: 0;
+}
+.loader-logo span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(60px) rotate(5deg);
+  animation: letterDrop 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.loader-tagline {
+  font-size: 0.75rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0;
+  animation: fadeIn 0.8s ease 1.5s forwards;
+}
+.loader-bar-wrap {
+  width: 200px; height: 1px;
+  background: rgba(201,168,76,0.2);
+  overflow: hidden;
+  border-radius: 2px;
+}
+.loader-bar {
+  height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  animation: barFill 2s ease 0.5s forwards;
+  border-radius: 2px;
+}
+
+@keyframes letterDrop {
+  to { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes barFill { to { width: 100%; } }
+
+/* ===== PARTICLE CANVAS ===== */
+#particles {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+
+/* ===== NAV ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.4rem clamp(1.5rem, 5vw, 4rem);
+  transition: background 0.5s ease, backdrop-filter 0.5s ease, padding 0.3s ease;
+}
+nav.scrolled {
+  background: rgba(12,11,9,0.92);
+  backdrop-filter: blur(20px);
+  padding-top: 0.9rem; padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(201,168,76,0.12);
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  font-style: italic;
+  text-decoration: none;
+  font-weight: 600;
+}
+.nav-links {
+  display: flex; gap: 2.5rem; list-style: none;
+  align-items: center;
+}
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transition: color 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -4px; left: 0; right: 0;
+  height: 1px; background: var(--gold);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+.nav-links a:hover { color: var(--gold-light); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+.nav-lang {
+  display: flex; gap: 0.6rem; list-style: none;
+}
+.nav-lang button {
+  background: none; border: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  border-radius: 2px;
+  transition: color 0.3s, background 0.3s;
+}
+.nav-lang button.active,
+.nav-lang button:hover {
+  color: var(--gold);
+  background: rgba(201,168,76,0.1);
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column; gap: 5px;
+  cursor: pointer; background: none; border: none; padding: 4px;
+}
+.hamburger span {
+  display: block; width: 24px; height: 1.5px;
+  background: var(--cream);
+  transition: all 0.3s ease;
+}
+.hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(4px,4px); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(4px,-4px); }
+
+.mobile-menu {
+  display: none;
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(12,11,9,0.97);
+  backdrop-filter: blur(20px);
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 2rem;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.mobile-menu.open { opacity: 1; pointer-events: all; }
+.mobile-menu a {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+  color: var(--cream); text-decoration: none;
+  letter-spacing: 0.05em;
+  transition: color 0.3s;
+}
+.mobile-menu a:hover { color: var(--gold); }
+.mobile-lang {
+  display: flex; gap: 1rem; list-style: none; margin-top: 1rem;
+}
+.mobile-lang button {
+  background: none; border: 1px solid rgba(201,168,76,0.3);
+  color: var(--muted); font-family: var(--font-body);
+  font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+  padding: 0.4rem 0.8rem; border-radius: 3px; cursor: pointer;
+  transition: all 0.3s;
+}
+.mobile-lang button.active,
+.mobile-lang button:hover {
+  color: var(--gold); border-color: var(--gold);
+  background: rgba(201,168,76,0.08);
+}
+
+/* ===== HERO ===== */
+#hero {
+  position: relative; z-index: 1;
+  min-height: 100svh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: clamp(6rem, 12vw, 10rem) clamp(1.5rem, 5vw, 4rem) clamp(4rem, 8vw, 6rem);
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 30%, rgba(201,168,76,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(201,168,76,0.04) 0%, transparent 60%);
+}
+
+.hero-line {
+  width: 1px; height: 80px;
+  background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+  margin: 0 auto 3rem;
+  animation: heroLineGrow 1.5s ease 2.5s both;
+  transform-origin: top;
+}
+@keyframes heroLineGrow {
+  from { transform: scaleY(0); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+.hero-eyebrow {
+  font-size: 0.68rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeSlideUp 0.8s ease 2.8s both;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 10vw, 9rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeSlideUp 1s ease 3s both;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--gold-light);
+  display: block;
+}
+
+.hero-subtitle {
+  font-size: clamp(0.85rem, 1.5vw, 1rem);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  max-width: 420px;
+  line-height: 1.8;
+  margin: 0 auto 3rem;
+  opacity: 0;
+  animation: fadeSlideUp 0.8s ease 3.2s both;
+}
+[data-lang] { display: none; }
+[data-lang].active { display: block; }
+span[data-lang], em[data-lang] { display: none; }
+span[data-lang].active, em[data-lang].active { display: inline; }
+
+.hero-cta {
+  display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeSlideUp 0.8s ease 3.4s both;
+}
+
+.btn-primary {
+  background: var(--gold);
+  color: var(--bg);
+  border: none;
+  padding: 0.9rem 2.2rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 2px;
+  transition: background 0.3s, transform 0.3s;
+  display: inline-block;
+}
+.btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--cream);
+  border: 1px solid rgba(245,240,232,0.3);
+  padding: 0.9rem 2.2rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 2px;
+  transition: border-color 0.3s, color 0.3s, transform 0.3s;
+  display: inline-block;
+}
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+.scroll-hint {
+  position: absolute; bottom: 2.5rem; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  opacity: 0;
+  animation: fadeIn 1s ease 4s both;
+}
+.scroll-hint span {
+  font-size: 0.6rem; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--muted);
+}
+.scroll-hint-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollPulse 2s ease-in-out 4s infinite;
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.4; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.1); }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== SECTIONS COMMON ===== */
+section { position: relative; z-index: 1; }
+
+.section-wrap {
+  padding: clamp(5rem, 10vw, 9rem) clamp(1.5rem, 5vw, 4rem);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.section-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.2rem;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1.1;
+  margin-bottom: 2rem;
+}
+.section-title em { font-style: italic; color: var(--gold-light); }
+
+.divider {
+  width: 60px; height: 1px;
+  background: linear-gradient(to right, var(--gold), transparent);
+  margin: 2rem 0;
+}
+
+/* ===== REVEAL ANIMATIONS ===== */
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ===== ABOUT / INTRO ===== */
+#about { background: var(--warm); }
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(3rem, 6vw, 7rem);
+  align-items: center;
+}
+.about-text p {
+  color: var(--muted);
+  line-height: 1.9;
+  margin-bottom: 1.2rem;
+  font-size: 0.95rem;
+}
+.about-visual {
+  position: relative;
+}
+.about-frame {
+  width: 100%;
+  aspect-ratio: 4/5;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+.about-frame-inner {
+  width: 100%; height: 100%;
+  background:
+    linear-gradient(135deg, rgba(201,168,76,0.15) 0%, transparent 50%, rgba(201,168,76,0.08) 100%),
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(201,168,76,0.03) 20px,
+      rgba(201,168,76,0.03) 21px
+    );
+  display: flex; align-items: center; justify-content: center;
+}
+.about-frame-inner svg {
+  width: 60%; opacity: 0.4;
+}
+.about-badge {
+  position: absolute; bottom: -1.5rem; right: -1.5rem;
+  width: 120px; height: 120px;
+  background: var(--gold);
+  border-radius: 50%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0.2rem;
+  animation: rotateBadge 20s linear infinite;
+}
+.about-badge-year {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--bg);
+  line-height: 1;
+}
+.about-badge-text {
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(12,11,9,0.7);
+}
+@keyframes rotateBadge {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+
+/* ===== ADVANTAGES ===== */
+#advantages {
+  background: var(--bg);
+}
+.advantages-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5px;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.1);
+}
+.adv-card {
+  background: var(--bg);
+  padding: clamp(2rem, 4vw, 3.5rem);
+  transition: background 0.4s;
+  cursor: default;
+}
+.adv-card:hover { background: rgba(201,168,76,0.05); }
+.adv-icon {
+  width: 48px; height: 48px;
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1.5rem;
+  transition: border-color 0.3s, background 0.3s;
+}
+.adv-card:hover .adv-icon {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.1);
+}
+.adv-icon svg { width: 22px; height: 22px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+.adv-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+  line-height: 1.2;
+}
+.adv-desc {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+
+/* ===== SERVICES ===== */
+#services { background: var(--warm); }
+.services-list { display: flex; flex-direction: column; gap: 0; }
+.service-item {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem 0;
+  border-bottom: 1px solid rgba(201,168,76,0.12);
+  cursor: default;
+  transition: padding-left 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+.service-item:hover { padding-left: 1rem; }
+.service-num {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 300;
+  color: rgba(201,168,76,0.25);
+  line-height: 1;
+  transition: color 0.3s;
+}
+.service-item:hover .service-num { color: var(--gold); }
+.service-body {}
+.service-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.service-desc {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+.service-arrow {
+  color: var(--gold);
+  font-size: 1.5rem;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.service-item:hover .service-arrow { opacity: 1; transform: translateX(0); }
+
+/* ===== MENU / ASSORTMENT ===== */
+#menu { background: var(--bg); }
+.menu-tabs {
+  display: flex; gap: 0; margin-bottom: 3rem;
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.menu-tabs::-webkit-scrollbar { display: none; }
+.menu-tab {
+  background: none; border: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  padding: 0.8rem 1.5rem;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.3s, border-color 0.3s;
+}
+.menu-tab.active, .menu-tab:hover { color: var(--gold); border-bottom-color: var(--gold); }
+
+.menu-panel { display: none; }
+.menu-panel.active { display: block; }
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1px;
+  background: rgba(201,168,76,0.08);
+}
+.menu-item {
+  background: var(--bg);
+  padding: 1.5rem 1.8rem;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 1rem;
+  transition: background 0.3s;
+}
+.menu-item:hover { background: rgba(201,168,76,0.04); }
+.menu-item-info {}
+.menu-item-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  line-height: 1.3;
+}
+.menu-item-desc {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.menu-item-price {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--gold);
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+/* ===== CONTACT ===== */
+#contact {
+  background: var(--warm);
+  border-top: 1px solid rgba(201,168,76,0.12);
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(3rem, 6vw, 7rem);
+  align-items: start;
+}
+.contact-info {}
+.contact-block {
+  margin-bottom: 2.5rem;
+}
+.contact-block-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.6rem;
+}
+.contact-block-value {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+.contact-block-value a {
+  color: var(--cream);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.contact-block-value a:hover { color: var(--gold); }
+
+.hours-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 2rem;
+}
+.hours-row { display: contents; }
+.hours-day { font-size: 0.82rem; color: var(--muted); }
+.hours-time { font-family: var(--font-display); font-size: 0.95rem; }
+
+.map-embed {
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(201,168,76,0.15);
+  background: rgba(201,168,76,0.05);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 1rem;
+  color: var(--muted); font-size: 0.85rem; text-align: center;
+  padding: 2rem;
+}
+.map-embed svg { width: 40px; height: 40px; stroke: var(--gold); fill: none; stroke-width: 1.5; }
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--bg);
+  padding: 2.5rem clamp(1.5rem, 5vw, 4rem);
+  border-top: 1px solid rgba(201,168,76,0.1);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem;
+}
+.footer-logo {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-style: italic;
+  color: var(--gold);
+  font-weight: 600;
+}
+.footer-copy {
+  font-size: 0.72rem;
+  color: rgba(245,240,232,0.3);
+  letter-spacing: 0.1em;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .about-grid { grid-template-columns: 1fr; }
+  .about-visual { order: -1; max-width: 400px; margin: 0 auto; }
+  .advantages-grid { grid-template-columns: repeat(2, 1fr); }
+  .contact-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .nav-links, .nav-lang { display: none; }
+  .hamburger { display: flex; }
+  .mobile-menu { display: flex; }
+  .advantages-grid { grid-template-columns: 1fr; }
+  .service-item { grid-template-columns: 60px 1fr; }
+  .service-arrow { display: none; }
+}
+@media (max-width: 480px) {
+  .hero-cta { flex-direction: column; align-items: center; }
+  .menu-item { flex-direction: column; gap: 0.5rem; }
+  .hours-grid { grid-template-columns: 1fr; }
+  .hours-row .hours-day::after { content: ':'; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo" id="loaderLetters"></div>
+  <div class="loader-tagline" data-cs="Cheb · Česká republika" data-en="Cheb · Czech Republic" data-de="Cheb · Tschechien" data-ru="Хеб · Чехия">Cheb · Česká republika</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- PARTICLES -->
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Mezi Svejma</a>
+  <ul class="nav-links">
+    <li><a href="#about" class="t" data-cs="O nás" data-en="About" data-de="Über uns" data-ru="О нас">O nás</a></li>
+    <li><a href="#advantages" class="t" data-cs="Výhody" data-en="Why us" data-de="Vorteile" data-ru="Преимущества">Výhody</a></li>
+    <li><a href="#services" class="t" data-cs="Služby" data-en="Services" data-de="Leistungen" data-ru="Услуги">Služby</a></li>
+    <li><a href="#menu" class="t" data-cs="Jídelní lístek" data-en="Menu" data-de="Speisekarte" data-ru="Меню">Jídelní lístek</a></li>
+    <li><a href="#contact" class="t" data-cs="Kontakt" data-en="Contact" data-de="Kontakt" data-ru="Контакт">Kontakt</a></li>
+  </ul>
+  <ul class="nav-lang">
+    <li><button class="lang-btn active" data-lang-btn="cs">CS</button></li>
+    <li><button class="lang-btn" data-lang-btn="en">EN</button></li>
+    <li><button class="lang-btn" data-lang-btn="de">DE</button></li>
+    <li><button class="lang-btn" data-lang-btn="ru">RU</button></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" class="t mobile-link" data-cs="O nás" data-en="About" data-de="Über uns" data-ru="О нас">O nás</a>
+  <a href="#advantages" class="t mobile-link" data-cs="Výhody" data-en="Why us" data-de="Vorteile" data-ru="Преимущества">Výhody</a>
+  <a href="#services" class="t mobile-link" data-cs="Služby" data-en="Services" data-de="Leistungen" data-ru="Услуги">Služby</a>
+  <a href="#menu" class="t mobile-link" data-cs="Jídelní lístek" data-en="Menu" data-de="Speisekarte" data-ru="Меню">Jídelní lístek</a>
+  <a href="#contact" class="t mobile-link" data-cs="Kontakt" data-en="Contact" data-de="Kontakt" data-ru="Контакт">Kontakt</a>
+  <ul class="mobile-lang">
+    <li><button class="lang-btn active" data-lang-btn="cs">CS</button></li>
+    <li><button class="lang-btn" data-lang-btn="en">EN</button></li>
+    <li><button class="lang-btn" data-lang-btn="de">DE</button></li>
+    <li><button class="lang-btn" data-lang-btn="ru">RU</button></li>
+  </ul>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-line"></div>
+  <p class="hero-eyebrow t" data-cs="Restaurant & Bar — Cheb" data-en="Restaurant & Bar — Cheb" data-de="Restaurant & Bar — Cheb" data-ru="Ресторан & Бар — Хеб">Restaurant & Bar — Cheb</p>
+  <h1 class="hero-title">
+    Mezi<br><em>Svejma</em>
+  </h1>
+  <p class="hero-subtitle t"
+    data-cs="Místo, kde se setkávají přátelé, kde voní domácí kuchyně a kde každý okamžik stojí za to."
+    data-en="A place where friends gather, where home cooking fills the air and every moment is worth savouring."
+    data-de="Ein Ort, wo Freunde zusammenkommen, Hausmannskost duftet und jeder Augenblick zählt."
+    data-ru="Место, где встречаются друзья, где пахнет домашней кухней и каждый момент дорог.">
+    Místo, kde se setkávají přátelé, kde voní domácí kuchyně a kde každý okamžik stojí za to.
+  </p>
+  <div class="hero-cta">
+    <a href="#menu" class="btn-primary t"
+      data-cs="Zobrazit jídelní lístek" data-en="View Menu" data-de="Speisekarte ansehen" data-ru="Смотреть меню">
+      Zobrazit jídelní lístek
+    </a>
+    <a href="#contact" class="btn-outline t"
+      data-cs="Rezervace" data-en="Reservation" data-de="Reservierung" data-ru="Бронирование">
+      Rezervace
+    </a>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-hint-line"></div>
+    <span class="t" data-cs="Scroll" data-en="Scroll" data-de="Scrollen" data-ru="Вниз">Scroll</span>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-wrap">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p class="section-label t" data-cs="Náš příběh" data-en="Our story" data-de="Unsere Geschichte" data-ru="Наша история">Náš příběh</p>
+        <h2 class="section-title">
+          <span class="t" data-cs="Přátelská" data-en="Friendly" data-de="Freundliche" data-ru="Тёплая">Přátelská</span>
+          <em> <span class="t" data-cs="atmosféra" data-en="atmosphere" data-de="Atmosphäre" data-ru="атмосфера">atmosféra</span></em>
+        </h2>
+        <div class="divider"></div>
+        <p class="t"
+          data-cs="Restaurace Mezi Svejma je místem, kde se zastavuje čas. Nabízíme poctivou českou kuchyni připravenou z čerstvých, lokálních surovin, doplněnou výběrem kvalitních nápojů a přátelskou obsluhou."
+          data-en="Mezi Svejma is a place where time stands still. We serve honest Czech cuisine prepared from fresh, local ingredients, paired with quality drinks and friendly service."
+          data-de="Mezi Svejma ist ein Ort, an dem die Zeit stillsteht. Wir servieren ehrliche tschechische Küche aus frischen, lokalen Zutaten, begleitet von Qualitätsgetränken und freundlichem Service."
+          data-ru="Mezi Svejma — место, где время замирает. Мы предлагаем настоящую чешскую кухню из свежих местных продуктов, отличные напитки и тёплый сервис.">
+          Restaurace Mezi Svejma je místem, kde se zastavuje čas. Nabízíme poctivou českou kuchyni připravenou z čerstvých, lokálních surovin, doplněnou výběrem kvalitních nápojů a přátelskou obsluhou.
+        </p>
+        <p class="t" style="margin-top:1rem;"
+          data-cs="V útulném interiéru najdete posezení pro rodiny, party i romantické večeře. Jsme tu pro vás každý den."
+          data-en="In our cosy interior you'll find seating for families, parties and romantic dinners. We're here for you every day."
+          data-de="In unserem gemütlichen Interieur finden Sie Platz für Familien, Feiern und romantische Abende. Wir sind täglich für Sie da."
+          data-ru="В уютном интерьере найдётся место для семьи, компании и романтического ужина. Мы ждём вас каждый день.">
+          V útulném interiéru najdete posezení pro rodiny, party i romantické večeře. Jsme tu pro vás každý den.
+        </p>
+        <div style="margin-top:2rem;">
+          <a href="#contact" class="btn-primary t"
+            data-cs="Navštivte nás" data-en="Visit us" data-de="Besuchen Sie uns" data-ru="Посетите нас">Navštivte nás</a>
+        </div>
+      </div>
+      <div class="about-visual reveal reveal-delay-2">
+        <div class="about-frame">
+          <div class="about-frame-inner">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#c9a84c" stroke-width="0.8">
+              <circle cx="100" cy="80" r="35"/>
+              <path d="M70 130 Q100 105 130 130"/>
+              <path d="M55 160 Q100 120 145 160"/>
+              <path d="M40 185 Q100 140 160 185"/>
+              <line x1="100" y1="45" x2="100" y2="25"/>
+              <circle cx="100" cy="22" r="4"/>
+              <path d="M85 60 Q100 50 115 60"/>
+            </svg>
+          </div>
+          <div class="about-badge">
+            <span class="about-badge-year">★</span>
+            <span class="about-badge-text">Cheb</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="section-wrap">
+    <div class="reveal" style="text-align:center; margin-bottom:3rem;">
+      <p class="section-label t" data-cs="Proč my" data-en="Why us" data-de="Warum wir" data-ru="Почему мы">Proč my</p>
+      <h2 class="section-title">
+        <span class="t" data-cs="Naše" data-en="Our" data-de="Unsere" data-ru="Наши">Naše</span>
+        <em> <span class="t" data-cs="výhody" data-en="advantages" data-de="Vorteile" data-ru="преимущества">výhody</span></em>
+      </h2>
+    </div>
+    <div class="advantages-grid">
+      <!-- Card 1 -->
+      <div class="adv-card reveal reveal-delay-1">
+        <div class="adv-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        </div>
+        <div class="adv-title t"
+          data-cs="Lokální suroviny"
+          data-en="Local ingredients"
+          data-de="Lokale Zutaten"
+          data-ru="Местные продукты">Lokální suroviny</div>
+        <div class="adv-desc t"
+          data-cs="Čerstvé ingredience od regionálních dodavatelů — žádné polotovary, jen poctivé vaření."
+          data-en="Fresh ingredients from regional suppliers — no convenience food, just honest cooking."
+          data-de="Frische Zutaten von regionalen Lieferanten — keine Fertigprodukte, nur ehrliche Kochkunst."
+          data-ru="Свежие ингредиенты от местных поставщиков — никаких полуфабрикатов, только настоящая кухня.">
+          Čerstvé ingredience od regionálních dodavatelů — žádné polotovary, jen poctivé vaření.
+        </div>
+      </div>
+      <!-- Card 2 -->
+      <div class="adv-card reveal reveal-delay-2">
+        <div class="adv-icon">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><path d="M8 6V4M16 6V4"/></svg>
+        </div>
+        <div class="adv-title t"
+          data-cs="Denní menu"
+          data-en="Daily menu"
+          data-de="Tagesmenü"
+          data-ru="Бизнес-ланч">Denní menu</div>
+        <div class="adv-desc t"
+          data-cs="Každý den nové polední menu za skvělé ceny. Výběr polévky a dvou hlavních jídel."
+          data-en="A new lunch menu every day at great prices. Choice of soup and two main courses."
+          data-de="Täglich neues Mittagsmenü zu super Preisen. Wahl aus Suppe und zwei Hauptgerichten."
+          data-ru="Новое обеденное меню каждый день по отличным ценам. Суп и два основных блюда на выбор.">
+          Každý den nové polední menu za skvělé ceny. Výběr polévky a dvou hlavních jídel.
+        </div>
+      </div>
+      <!-- Card 3 -->
+      <div class="adv-card reveal reveal-delay-3">
+        <div class="adv-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12c0 4.97-4.03 9-9 9S3 16.97 3 12 7.03 3 12 3c1.15 0 2.25.22 3.25.62"/></svg>
+        </div>
+        <div class="adv-title t"
+          data-cs="Čepované pivo"
+          data-en="Draught beer"
+          data-de="Fassbier"
+          data-ru="Разливное пиво">Čepované pivo</div>
+        <div class="adv-desc t"
+          data-cs="Perfektně načepované české pivo a rotující speciály z lokálních minipivovarů."
+          data-en="Perfectly poured Czech beer and rotating specials from local craft breweries."
+          data-de="Perfekt gezapftes tschechisches Bier und wechselnde Spezialitäten lokaler Brauereien."
+          data-ru="Идеально налитое чешское пиво и сезонные сорта от местных крафтовых пивоварен.">
+          Perfektně načepované české pivo a rotující speciály z lokálních minipivovarů.
+        </div>
+      </div>
+      <!-- Card 4 -->
+      <div class="adv-card reveal reveal-delay-1">
+        <div class="adv-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="adv-title t"
+          data-cs="Soukromé akce"
+          data-en="Private events"
+          data-de="Privatveranstaltungen"
+          data-ru="Частные мероприятия">Soukromé akce</div>
+        <div class="adv-desc t"
+          data-cs="Narozeniny, firemní večírky i svatby. Připravíme vám nezapomenutelnou událost."
+          data-en="Birthdays, corporate parties and weddings. We'll make your event unforgettable."
+          data-de="Geburtstage, Firmenfeiern und Hochzeiten. Wir gestalten Ihr unvergessliches Event."
+          data-ru="Дни рождения, корпоративы и свадьбы. Мы сделаем ваше мероприятие незабываемым.">
+          Narozeniny, firemní večírky i svatby. Připravíme vám nezapomenutelnou událost.
+        </div>
+      </div>
+      <!-- Card 5 -->
+      <div class="adv-card reveal reveal-delay-2">
+        <div class="adv-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="adv-title t"
+          data-cs="Příjemná poloha"
+          data-en="Great location"
+          data-de="Tolle Lage"
+          data-ru="Удобное расположение">Příjemná poloha</div>
+        <div class="adv-desc t"
+          data-cs="V srdci Chebu, snadno dostupné, s možností parkování v blízkosti restaurace."
+          data-en="In the heart of Cheb, easily accessible with parking nearby."
+          data-de="Im Herzen von Cheb, gut erreichbar mit Parkplätzen in der Nähe."
+          data-ru="В центре Хеба, легко добраться, рядом есть парковка.">
+          V srdci Chebu, snadno dostupné, s možností parkování v blízkosti restaurace.
+        </div>
+      </div>
+      <!-- Card 6 -->
+      <div class="adv-card reveal reveal-delay-3">
+        <div class="adv-icon">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        </div>
+        <div class="adv-title t"
+          data-cs="Rodinná pohoda"
+          data-en="Family-friendly"
+          data-de="Familienfreundlich"
+          data-ru="Семейная атмосфера">Rodinná pohoda</div>
+        <div class="adv-desc t"
+          data-cs="Přijměte nás jako rodinu. Každý host je u nás vítán — od nejmenších po největší."
+          data-en="Welcome like family. Every guest is welcome — from the youngest to the oldest."
+          data-de="Willkommen wie in der Familie. Jeder Gast ist herzlich willkommen — von Klein bis Groß."
+          data-ru="Вас встретят как родного. Рады гостям всех возрастов.">
+          Přijměte nás jako rodinu. Každý host je u nás vítán — od nejmenších po největší.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-wrap">
+    <div class="reveal" style="margin-bottom:3rem;">
+      <p class="section-label t" data-cs="Co nabízíme" data-en="What we offer" data-de="Was wir bieten" data-ru="Что мы предлагаем">Co nabízíme</p>
+      <h2 class="section-title">
+        <span class="t" data-cs="Naše" data-en="Our" data-de="Unsere" data-ru="Наши">Naše</span>
+        <em> <span class="t" data-cs="služby" data-en="services" data-de="Leistungen" data-ru="услуги">služby</span></em>
+      </h2>
+    </div>
+    <div class="services-list">
+      <div class="service-item reveal">
+        <div class="service-num">01</div>
+        <div class="service-body">
+          <div class="service-name t"
+            data-cs="Restaurace a bar"
+            data-en="Restaurant & bar"
+            data-de="Restaurant & Bar"
+            data-ru="Ресторан и бар">Restaurace a bar</div>
+          <div class="service-desc t"
+            data-cs="Česká klasika, grilovaná masa, čerstvé ryby a sezónní speciality. Otevřeno každý den."
+            data-en="Czech classics, grilled meats, fresh fish and seasonal specials. Open every day."
+            data-de="Tschechische Klassiker, Grillgerichte, frischer Fisch und saisonale Spezialitäten. Täglich geöffnet."
+            data-ru="Чешская классика, гриль, свежая рыба и сезонные специалитеты. Открыто каждый день.">
+            Česká klasika, grilovaná masa, čerstvé ryby a sezónní speciality. Otevřeno každý den.
+          </div>
+        </div>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-item reveal reveal-delay-1">
+        <div class="service-num">02</div>
+        <div class="service-body">
+          <div class="service-name t"
+            data-cs="Polední menu"
+            data-en="Lunch menu"
+            data-de="Mittagsmenü"
+            data-ru="Бизнес-ланч">Polední menu</div>
+          <div class="service-desc t"
+            data-cs="Každý pracovní den nabízíme výběr z polévky a 2–3 hlavních jídel za zvýhodněné ceny."
+            data-en="Every working day we offer a choice of soup and 2–3 main courses at discounted prices."
+            data-de="Jeden Werktag bieten wir Suppe und 2–3 Hauptgerichte zu Vorzugspreisen."
+            data-ru="Каждый будний день — суп и 2–3 основных блюда по специальной цене.">
+            Každý pracovní den nabízíme výběr z polévky a 2–3 hlavních jídel za zvýhodněné ceny.
+          </div>
+        </div>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-item reveal reveal-delay-2">
+        <div class="service-num">03</div>
+        <div class="service-body">
+          <div class="service-name t"
+            data-cs="Rozvoz jídla"
+            data-en="Food delivery"
+            data-de="Lieferservice"
+            data-ru="Доставка еды">Rozvoz jídla</div>
+          <div class="service-desc t"
+            data-cs="Objednejte si naše jídla z pohodlí domova. Rozvoz po Chebu a okolí."
+            data-en="Order our food from the comfort of your home. Delivery in Cheb and surroundings."
+            data-de="Bestellen Sie bequem von zu Hause. Lieferung in Cheb und Umgebung."
+            data-ru="Заказывайте из дома. Доставка по Хебу и окрестностям.">
+            Objednejte si naše jídla z pohodlí domova. Rozvoz po Chebu a okolí.
+          </div>
+        </div>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-item reveal reveal-delay-3">
+        <div class="service-num">04</div>
+        <div class="service-body">
+          <div class="service-name t"
+            data-cs="Pořádání akcí"
+            data-en="Event catering"
+            data-de="Veranstaltungen"
+            data-ru="Организация мероприятий">Pořádání akcí</div>
+          <div class="service-desc t"
+            data-cs="Narozeniny, svatby, firemní večírky — kompletní zajištění od cateringu po dekoraci."
+            data-en="Birthdays, weddings, corporate events — complete organisation from catering to decoration."
+            data-de="Geburtstage, Hochzeiten, Firmenfeiern — Komplettorganisation von Catering bis Dekoration."
+            data-ru="Дни рождения, свадьбы, корпоративы — полная организация от кейтеринга до декора.">
+            Narozeniny, svatby, firemní večírky — kompletní zajištění od cateringu po dekoraci.
+          </div>
+        </div>
+        <div class="service-arrow">→</div>
+      </div>
+      <div class="service-item reveal reveal-delay-1">
+        <div class="service-num">05</div>
+        <div class="service-body">
+          <div class="service-name t"
+            data-cs="Letní zahrádka"
+            data-en="Summer terrace"
+            data-de="Sommergarten"
+            data-ru="Летняя терраса">Letní zahrádka</div>
+          <div class="service-desc t"
+            data-cs="Venkovní posezení v příjemném prostředí — ideální pro setkání s přáteli i relaxaci."
+            data-en="Outdoor seating in a pleasant setting — ideal for meeting friends and relaxing."
+            data-de="Außenterrasse in angenehmer Umgebung — ideal für Treffen mit Freunden und Entspannung."
+            data-ru="Уличная терраса в приятной обстановке — идеальна для встреч и отдыха.">
+            Venkovní posezení v příjemném prostředí — ideální pro setkání s přáteli i relaxaci.
+          </div>
+        </div>
+        <div class="service-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="section-wrap">
+    <div class="reveal" style="margin-bottom:1rem;">
+      <p class="section-label t" data-cs="Co vaříme" data-en="What we cook" data-de="Was wir kochen" data-ru="Что мы готовим">Co vaříme</p>
+      <h2 class="section-title">
+        <span class="t" data-cs="Jídelní" data-en="Our" data-de="Unsere" data-ru="Наш">Jídelní</span>
+        <em> <span class="t" data-cs="lístek" data-en="menu" data-de="Speisekarte" data-ru="ассортимент">lístek</span></em>
+      </h2>
+    </div>
+    <div class="menu-tabs reveal">
+      <button class="menu-tab active t" data-tab="soups"
+        data-cs="Polévky" data-en="Soups" data-de="Suppen" data-ru="Супы">Polévky</button>
+      <button class="menu-tab t" data-tab="mains"
+        data-cs="Hlavní jídla" data-en="Main courses" data-de="Hauptgerichte" data-ru="Главные блюда">Hlavní jídla</button>
+      <button class="menu-tab t" data-tab="grill"
+        data-cs="Z grilu" data-en="From the grill" data-de="Vom Grill" data-ru="С гриля">Z grilu</button>
+      <button class="menu-tab t" data-tab="drinks"
+        data-cs="Nápoje" data-en="Drinks" data-de="Getränke" data-ru="Напитки">Nápoje</button>
+      <button class="menu-tab t" data-tab="desserts"
+        data-cs="Dezerty" data-en="Desserts" data-de="Desserts" data-ru="Десерты">Dezerty</button>
+    </div>
+
+    <!-- Soups -->
+    <div class="menu-panel active reveal" id="panel-soups">
+      <div class="menu-grid">
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Svíčková polévka" data-en="Beef broth" data-de="Rindfleischbrühe" data-ru="Говяжий бульон">Svíčková polévka</div>
+            <div class="menu-item-desc t" data-cs="Tradiční česká polévka s nudlemi" data-en="Traditional Czech soup with noodles" data-de="Traditionelle tschechische Suppe mit Nudeln" data-ru="Традиционный чешский суп с лапшой">Tradiční česká polévka s nudlemi</div>
+          </div>
+          <div class="menu-item-price">45 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Česnečka" data-en="Garlic soup" data-de="Knoblauchsuppe" data-ru="Чесночный суп">Česnečka</div>
+            <div class="menu-item-desc t" data-cs="S krutony a sýrem" data-en="With croutons and cheese" data-de="Mit Croutons und Käse" data-ru="С гренками и сыром">S krutony a sýrem</div>
+          </div>
+          <div class="menu-item-price">55 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Gulášová polévka" data-en="Goulash soup" data-de="Gulaschsuppe" data-ru="Гуляш-суп">Gulášová polévka</div>
+            <div class="menu-item-desc t" data-cs="Vydatná polévka s hovězím masem" data-en="Hearty soup with beef" data-de="Herzhafte Suppe mit Rindfleisch" data-ru="Сытный суп с говядиной">Vydatná polévka s hovězím masem</div>
+          </div>
+          <div class="menu-item-price">65 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Zeleninová polévka" data-en="Vegetable soup" data-de="Gemüsesuppe" data-ru="Овощной суп">Zeleninová polévka</div>
+            <div class="menu-item-desc t" data-cs="Ze sezónní zeleniny, vegáni uvítají" data-en="From seasonal vegetables, vegan-friendly" data-de="Aus Saisongemüse, vegan geeignet" data-ru="Из сезонных овощей, подходит для веганов">Ze sezónní zeleniny, vegáni uvítají</div>
+          </div>
+          <div class="menu-item-price">55 Kč</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mains -->
+    <div class="menu-panel" id="panel-mains">
+      <div class="menu-grid">
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Svíčková na smetaně" data-en="Beef sirloin in cream sauce" data-de="Lendenbraten in Sahnesauce" data-ru="Вырезка в сметанном соусе">Svíčková na smetaně</div>
+            <div class="menu-item-desc t" data-cs="S houskovým knedlíkem, brusinkami a šlehačkou" data-en="With bread dumpling, cranberries and whipped cream" data-de="Mit Semmelknödel, Preiselbeeren und Schlagsahne" data-ru="С хлебным кнедликом, клюквой и взбитыми сливками">S houskovým knedlíkem, brusinkami a šlehačkou</div>
+          </div>
+          <div class="menu-item-price">245 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Vepřová pečeně" data-en="Roast pork" data-de="Schweinebraten" data-ru="Свиное жаркое">Vepřová pečeně</div>
+            <div class="menu-item-desc t" data-cs="Se zelím a knedlíkem, domácí recept" data-en="With cabbage and dumpling, homemade recipe" data-de="Mit Kohl und Knödel, hausgemachtes Rezept" data-ru="С капустой и кнедликом, домашний рецепт">Se zelím a knedlíkem, domácí recept</div>
+          </div>
+          <div class="menu-item-price">195 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Smažený sýr" data-en="Fried cheese" data-de="Gebratener Käse" data-ru="Жареный сыр">Smažený sýr</div>
+            <div class="menu-item-desc t" data-cs="S bramborovým salátem a tatarskou omáčkou" data-en="With potato salad and tartar sauce" data-de="Mit Kartoffelsalat und Tatarsoße" data-ru="С картофельным салатом и соусом тартар">S bramborovým salátem a tatarskou omáčkou</div>
+          </div>
+          <div class="menu-item-price">165 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Kuřecí steak" data-en="Chicken steak" data-de="Hühnersteak" data-ru="Куриный стейк">Kuřecí steak</div>
+            <div class="menu-item-desc t" data-cs="S restovanou zeleninou a hranolkami" data-en="With sautéed vegetables and fries" data-de="Mit gebratenem Gemüse und Pommes frites" data-ru="С тушёными овощами и картофелем фри">S restovanou zeleninou a hranolkami</div>
+          </div>
+          <div class="menu-item-price">215 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Čerstvý pstruh" data-en="Fresh trout" data-de="Frische Forelle" data-ru="Свежая форель">Čerstvý pstruh</div>
+            <div class="menu-item-desc t" data-cs="Na másle s citronem a bylinkami" data-en="Pan-fried with butter, lemon and herbs" data-de="In Butter gebraten mit Zitrone und Kräutern" data-ru="На сливочном масле с лимоном и зеленью">Na másle s citronem a bylinkami</div>
+          </div>
+          <div class="menu-item-price">265 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Rizoto s houbami" data-en="Mushroom risotto" data-de="Pilzrisotto" data-ru="Ризотто с грибами">Rizoto s houbami</div>
+            <div class="menu-item-desc t" data-cs="S parmazánem a lanýžovým olejem" data-en="With parmesan and truffle oil" data-de="Mit Parmesan und Trüffelöl" data-ru="С пармезаном и трюфельным маслом">S parmazánem a lanýžovým olejem</div>
+          </div>
+          <div class="menu-item-price">185 Kč</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grill -->
+    <div class="menu-panel" id="panel-grill">
+      <div class="menu-grid">
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Hovězí steak" data-en="Beef steak" data-de="Rindersteak" data-ru="Говяжий стейк">Hovězí steak</div>
+            <div class="menu-item-desc t" data-cs="200 g, medium, s pečenými bramborami" data-en="200 g, medium, with roasted potatoes" data-de="200 g, medium, mit Ofenkartoffeln" data-ru="200 г, medium, с запечённым картофелем">200 g, medium, s pečenými bramborami</div>
+          </div>
+          <div class="menu-item-price">395 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Grilované žebro" data-en="Grilled rib" data-de="Gegrillte Rippen" data-ru="Рёбрышки гриль">Grilované žebro</div>
+            <div class="menu-item-desc t" data-cs="Marinované 24 hodin, BBQ omáčka" data-en="Marinated 24 hours, BBQ sauce" data-de="24 Stunden mariniert, BBQ-Sauce" data-ru="Маринованные 24 часа, соус BBQ">Marinované 24 hodin, BBQ omáčka</div>
+          </div>
+          <div class="menu-item-price">345 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Grilovaná šunka" data-en="Grilled ham" data-de="Gegrillter Schinken" data-ru="Ветчина гриль">Grilovaná šunka</div>
+            <div class="menu-item-desc t" data-cs="Tradiční chebský recept s hořčicí" data-en="Traditional Cheb recipe with mustard" data-de="Traditionelles Cheb-Rezept mit Senf" data-ru="Традиционный хебский рецепт с горчицей">Tradiční chebský recept s hořčicí</div>
+          </div>
+          <div class="menu-item-price">275 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Grilovaná zelenina" data-en="Grilled vegetables" data-de="Gegrilltes Gemüse" data-ru="Овощи на гриле">Grilovaná zelenina</div>
+            <div class="menu-item-desc t" data-cs="Sezónní výběr s bylinkovým olejem" data-en="Seasonal selection with herb oil" data-de="Saisonale Auswahl mit Kräuteröl" data-ru="Сезонный набор с травяным маслом">Sezónní výběr s bylinkovým olejem</div>
+          </div>
+          <div class="menu-item-price">165 Kč</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drinks -->
+    <div class="menu-panel" id="panel-drinks">
+      <div class="menu-grid">
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Plzeňský Prazdroj 0,5l" data-en="Pilsner Urquell 0.5l" data-de="Pilsner Urquell 0,5l" data-ru="Pilsner Urquell 0,5л">Plzeňský Prazdroj 0,5l</div>
+            <div class="menu-item-desc t" data-cs="Čepované, 12°" data-en="Draught, 12°" data-de="Vom Fass, 12°" data-ru="Разливное, 12°">Čepované, 12°</div>
+          </div>
+          <div class="menu-item-price">55 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Lokální speciál" data-en="Local special" data-de="Lokale Spezialität" data-ru="Местный специальный">Lokální speciál</div>
+            <div class="menu-item-desc t" data-cs="Rotující výběr z minipivovarů" data-en="Rotating craft brewery selection" data-de="Wechselnde Kleinbrauerei-Auswahl" data-ru="Ротирующийся выбор крафтовых пивоварен">Rotující výběr z minipivovarů</div>
+          </div>
+          <div class="menu-item-price">65 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Domácí limonáda" data-en="House lemonade" data-de="Hausgemachte Limonade" data-ru="Домашний лимонад">Domácí limonáda</div>
+            <div class="menu-item-desc t" data-cs="Citron, máta, zázvor" data-en="Lemon, mint, ginger" data-de="Zitrone, Minze, Ingwer" data-ru="Лимон, мята, имбирь">Citron, máta, zázvor</div>
+          </div>
+          <div class="menu-item-price">75 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Bílé víno" data-en="White wine" data-de="Weißwein" data-ru="Белое вино">Bílé víno</div>
+            <div class="menu-item-desc t" data-cs="Moravský výběr, sklenka 0,15l" data-en="Moravian selection, glass 0.15l" data-de="Mährische Auswahl, Glas 0,15l" data-ru="Моравский выбор, бокал 0,15л">Moravský výběr, sklenka 0,15l</div>
+          </div>
+          <div class="menu-item-price">85 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Espresso" data-en="Espresso" data-de="Espresso" data-ru="Эспрессо">Espresso</div>
+            <div class="menu-item-desc t" data-cs="100% Arabica, česky silné" data-en="100% Arabica, Czech-strong" data-de="100% Arabica, kräftig" data-ru="100% Арабика, крепкий">100% Arabica, česky silné</div>
+          </div>
+          <div class="menu-item-price">45 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Ledový čaj" data-en="Iced tea" data-de="Eistee" data-ru="Холодный чай">Ledový čaj</div>
+            <div class="menu-item-desc t" data-cs="Domácí příprava, různé příchutě" data-en="Home-made, various flavours" data-de="Hausgemacht, verschiedene Geschmäcker" data-ru="Домашнего приготовления, разные вкусы">Domácí příprava, různé příchutě</div>
+          </div>
+          <div class="menu-item-price">55 Kč</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desserts -->
+    <div class="menu-panel" id="panel-desserts">
+      <div class="menu-grid">
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Palačinky" data-en="Crêpes" data-de="Palatschinken" data-ru="Блины">Palačinky</div>
+            <div class="menu-item-desc t" data-cs="S domácí marmeládou nebo Nutellou" data-en="With homemade jam or Nutella" data-de="Mit hausgemachter Marmelade oder Nutella" data-ru="С домашним джемом или Нутеллой">S domácí marmeládou nebo Nutellou</div>
+          </div>
+          <div class="menu-item-price">115 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Čokoládový dort" data-en="Chocolate cake" data-de="Schokoladenkuchen" data-ru="Шоколадный торт">Čokoládový dort</div>
+            <div class="menu-item-desc t" data-cs="Se šlehačkou a čerstvými bobulemi" data-en="With whipped cream and fresh berries" data-de="Mit Schlagsahne und frischen Beeren" data-ru="Со взбитыми сливками и свежими ягодами">Se šlehačkou a čerstvými bobulemi</div>
+          </div>
+          <div class="menu-item-price">95 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Zmrzlina" data-en="Ice cream" data-de="Eis" data-ru="Мороженое">Zmrzlina</div>
+            <div class="menu-item-desc t" data-cs="3 kopečky dle výběru, sezónní" data-en="3 scoops of your choice, seasonal" data-de="3 Kugeln nach Wahl, saisonal" data-ru="3 шарика на выбор, сезонное">3 kopečky dle výběru, sezónní</div>
+          </div>
+          <div class="menu-item-price">85 Kč</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-name t" data-cs="Tiramisu" data-en="Tiramisu" data-de="Tiramisu" data-ru="Тирамису">Tiramisu</div>
+            <div class="menu-item-desc t" data-cs="Domácí recept s espressem" data-en="Homemade recipe with espresso" data-de="Hausrezept mit Espresso" data-ru="Домашний рецепт с эспрессо">Domácí recept s espressem</div>
+          </div>
+          <div class="menu-item-price">110 Kč</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-wrap">
+    <div class="contact-grid">
+      <div class="reveal">
+        <p class="section-label t" data-cs="Kde nás najdete" data-en="Find us" data-de="Finden Sie uns" data-ru="Как нас найти">Kde nás najdete</p>
+        <h2 class="section-title">
+          <span class="t" data-cs="Navštivte" data-en="Visit" data-de="Besuchen" data-ru="Посетите">Navštivte</span>
+          <em> <span class="t" data-cs="nás" data-en="us" data-de="Sie uns" data-ru="нас">nás</span></em>
+        </h2>
+        <div class="divider"></div>
+        <div class="contact-block">
+          <div class="contact-block-label t" data-cs="Adresa" data-en="Address" data-de="Adresse" data-ru="Адрес">Adresa</div>
+          <div class="contact-block-value">
+            <a href="https://maps.app.goo.gl/UykpcLFnYtPoiZiN6" target="_blank">Mezi Svejma<br>Cheb, Czech Republic</a>
+          </div>
+        </div>
+        <div class="contact-block">
+          <div class="contact-block-label t" data-cs="Otevírací doba" data-en="Opening hours" data-de="Öffnungszeiten" data-ru="Часы работы">Otevírací doba</div>
+          <div class="contact-block-value">
+            <div class="hours-grid">
+              <span class="hours-day t" data-cs="Po–Pá" data-en="Mon–Fri" data-de="Mo–Fr" data-ru="Пн–Пт">Po–Pá</span>
+              <span class="hours-time">10:00 – 22:00</span>
+              <span class="hours-day t" data-cs="Sobota" data-en="Saturday" data-de="Samstag" data-ru="Суббота">Sobota</span>
+              <span class="hours-time">11:00 – 23:00</span>
+              <span class="hours-day t" data-cs="Neděle" data-en="Sunday" data-de="Sonntag" data-ru="Воскресенье">Neděle</span>
+              <span class="hours-time">11:00 – 21:00</span>
+            </div>
+          </div>
+        </div>
+        <div class="contact-block">
+          <div class="contact-block-label t" data-cs="Rezervace" data-en="Reservation" data-de="Reservierung" data-ru="Бронирование">Rezervace</div>
+          <div class="contact-block-value">
+            <a href="tel:+420123456789">+420 123 456 789</a>
+          </div>
+        </div>
+        <div class="contact-block">
+          <div class="contact-block-label t" data-cs="Sledujte nás" data-en="Follow us" data-de="Folgen Sie uns" data-ru="Следите за нами">Sledujte nás</div>
+          <div class="contact-block-value">
+            <a href="https://www.instagram.com/mezi.svejma/" target="_blank">@mezi.svejma</a>
+          </div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-2">
+        <div class="map-embed">
+          <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <p class="t" data-cs="Mezi Svejma · Cheb" data-en="Mezi Svejma · Cheb" data-de="Mezi Svejma · Cheb" data-ru="Mezi Svejma · Хеб">Mezi Svejma · Cheb</p>
+          <a href="https://maps.app.goo.gl/UykpcLFnYtPoiZiN6" target="_blank" class="btn-primary t" style="margin-top:0.5rem;"
+            data-cs="Otevřít v Google Maps" data-en="Open in Google Maps" data-de="In Google Maps öffnen" data-ru="Открыть в Google Maps">
+            Otevřít v Google Maps
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Mezi Svejma</div>
+  <div class="footer-copy t"
+    data-cs="© 2025 Mezi Svejma · Cheb · Všechna práva vyhrazena"
+    data-en="© 2025 Mezi Svejma · Cheb · All rights reserved"
+    data-de="© 2025 Mezi Svejma · Cheb · Alle Rechte vorbehalten"
+    data-ru="© 2025 Mezi Svejma · Хеб · Все права защищены">
+    © 2025 Mezi Svejma · Cheb · Všechna práva vyhrazena
+  </div>
+</footer>
+
+<script>
+// ===== LOADER =====
+(function() {
+  const text = 'Mezi Svejma';
+  const container = document.getElementById('loaderLetters');
+  text.split('').forEach((ch, i) => {
+    const s = document.createElement('span');
+    s.textContent = ch === ' ' ? '\u00a0' : ch;
+    s.style.animationDelay = (0.05 + i * 0.07) + 's';
+    container.appendChild(s);
+  });
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2400);
+})();
+
+// ===== PARTICLES =====
+(function() {
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  const N = 60;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < N; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.5 + 0.3,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      alpha: Math.random() * 0.4 + 0.05
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(201,168,76,${p.alpha})`;
+      ctx.fill();
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0) p.x = W;
+      if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H;
+      if (p.y > H) p.y = 0;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ===== NAV SCROLL =====
+(function() {
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+})();
+
+// ===== HAMBURGER =====
+(function() {
+  const btn = document.getElementById('hamburger');
+  const menu = document.getElementById('mobileMenu');
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('open');
+    menu.classList.toggle('open');
+    document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+  });
+  menu.querySelectorAll('a.mobile-link').forEach(a => {
+    a.addEventListener('click', () => {
+      btn.classList.remove('open');
+      menu.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+})();
+
+// ===== LANGUAGE =====
+let currentLang = 'cs';
+function setLang(lang) {
+  currentLang = lang;
+  // text elements
+  document.querySelectorAll('.t').forEach(el => {
+    const val = el.getAttribute('data-' + lang);
+    if (val) el.textContent = val;
+  });
+  // loader tagline
+  const lt = document.querySelector('.loader-tagline');
+  if (lt) lt.textContent = lt.getAttribute('data-' + lang) || lt.textContent;
+  // html lang
+  document.documentElement.lang = lang;
+  // active buttons
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-lang-btn') === lang);
+  });
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => setLang(btn.getAttribute('data-lang-btn')));
+});
+
+// ===== MENU TABS =====
+(function() {
+  document.querySelectorAll('.menu-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      const panel = document.getElementById('panel-' + tab.getAttribute('data-tab'));
+      if (panel) panel.classList.add('active');
+    });
+  });
+})();
+
+// ===== REVEAL ON SCROLL =====
+(function() {
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  els.forEach(el => obs.observe(el));
+})();
+</script>
+</body>
+</html>
